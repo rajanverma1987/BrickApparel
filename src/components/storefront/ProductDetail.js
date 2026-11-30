@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { sanitizeHtml } from '../../lib/security/html'
 import ProductImages from './ProductImages'
 import AddToCartForm from './AddToCartForm'
 import ProductReviews from './ProductReviews'
@@ -136,7 +137,7 @@ export default function ProductDetail({
             Category: <span className="font-semibold">{category.name}</span>
           </p>
         )}
-        <div className="prose mb-6" dangerouslySetInnerHTML={{ __html: description }} />
+        <div className="prose mb-6" dangerouslySetInnerHTML={{ __html: sanitizeHtml(description) }} />
         
         <AddToCartForm 
           productId={productId}

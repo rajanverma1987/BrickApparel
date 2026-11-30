@@ -31,7 +31,6 @@ export default function ProductCard({ product }) {
               fill
               className="object-cover group-hover:scale-110 transition-transform duration-500"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              unoptimized={primaryImage.url.includes('unsplash.com')}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-gray-400">

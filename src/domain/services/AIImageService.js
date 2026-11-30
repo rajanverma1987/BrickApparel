@@ -1,14 +1,8 @@
 import OpenAI from 'openai'
-import AWS from 'aws-sdk'
+import { deletePublicFile, savePublicFile } from '../../lib/storage/local'
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
-})
-
-const s3 = new AWS.S3({
-  accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-  region: process.env.AWS_REGION,
 })
 
 class AIImageService {
@@ -31,12 +25,10 @@ class AIImageService {
         })
 
         const imageUrl = response.data[0].url
-        
-        // Upload to cloud storage
-        const cloudUrl = await this.uploadToCloudStorage(imageUrl, `ai-generated-${Date.now()}-${i}.png`)
+        const storedUrl = await this.saveGeneratedImage(imageUrl, `ai-generated-${Date.now()}-${i}.png`)
         
         images.push({
-          url: cloudUrl,
+          url: storedUrl,
           prompt: enhancedPrompt,
           style,
           generatedAt: new Date(),
@@ -50,29 +42,18 @@ class AIImageService {
     return images
   }
 
-  async uploadToCloudStorage(imageUrl, filename) {
-    try {
-      // Download image from OpenAI
-      const imageResponse = await fetch(imageUrl)
-      const imageBuffer = await imageResponse.arrayBuffer()
-      const buffer = Buffer.from(imageBuffer)
-
-      // Upload to S3
-      const uploadParams = {
-        Bucket: process.env.AWS_S3_BUCKET,
-        Key: `products/ai-generated/${filename}`,
-        Body: buffer,
-        ContentType: 'image/png',
-        ACL: 'public-read',
-      }
-
-      const uploadResult = await s3.upload(uploadParams).promise()
-      return uploadResult.Location
-    } catch (error) {
-      console.error('Error uploading to cloud storage:', error)
-      // Fallback to original URL if cloud upload fails
-      return imageUrl
+  async saveGeneratedImage(imageUrl, filename) {
+    const imageResponse = await fetch(imageUrl)
+    if (!imageResponse.ok) {
+      throw new Error('Failed to download generated image')
     }
+
+    const buffer = Buffer.from(await imageResponse.arrayBuffer())
+    return await savePublicFile({
+      directory: 'ai-generated',
+      filename,
+      body: buffer,
+    })
   }
 
   buildPrompt(prompt, style) {
@@ -90,15 +71,11 @@ class AIImageService {
 
   async deleteImage(imageUrl) {
     try {
-      // Extract key from S3 URL
-      const url = new URL(imageUrl)
-      const key = url.pathname.substring(1) // Remove leading slash
+      const publicPath = imageUrl.startsWith('/uploads/')
+        ? imageUrl
+        : new URL(imageUrl).pathname
 
-      await s3.deleteObject({
-        Bucket: process.env.AWS_S3_BUCKET,
-        Key: key,
-      }).promise()
-
+      await deletePublicFile(publicPath)
       return { success: true }
     } catch (error) {
       console.error('Error deleting image:', error)

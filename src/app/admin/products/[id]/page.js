@@ -204,6 +204,7 @@ async function deleteVariantAction(formData) {
 }
 
 export default async function AdminProductEditPage({ params }) {
+  const { id } = await params
   const admin = await getAdminSession()
   
   if (!admin) {
@@ -211,7 +212,7 @@ export default async function AdminProductEditPage({ params }) {
   }
 
   // Redirect if trying to access "new" as an ID
-  if (params.id === 'new') {
+  if (id === 'new') {
     redirect('/admin/products/new')
   }
 
@@ -223,7 +224,7 @@ export default async function AdminProductEditPage({ params }) {
 
   let product
   try {
-    product = await productRepository.findById(params.id)
+    product = await productRepository.findById(id)
     if (!product) {
       return (
         <div>

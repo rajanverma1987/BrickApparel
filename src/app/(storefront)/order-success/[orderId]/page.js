@@ -1,12 +1,24 @@
 import connectDB from '../../../../lib/db/mongoose'
 import orderService from '../../../../domain/services/OrderService'
+import paymentService from '../../../../domain/services/PaymentService'
 import Link from 'next/link'
 import Button from '../../../../components/ui/Button'
 
-export default async function OrderSuccessPage({ params }) {
+export default async function OrderSuccessPage({ params, searchParams }) {
+  const { orderId } = await params
+  const resolvedSearchParams = await searchParams
   await connectDB()
 
-  const order = await orderService.getOrder(params.orderId)
+  const sessionId = resolvedSearchParams?.session_id
+  if (sessionId) {
+    try {
+      await paymentService.confirmCheckoutSession(sessionId)
+    } catch (error) {
+      console.error('Unable to confirm Stripe checkout session:', error)
+    }
+  }
+
+  const order = await orderService.getOrder(orderId)
 
   if (!order) {
     return (
@@ -27,8 +39,14 @@ export default async function OrderSuccessPage({ params }) {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <h1 className="text-3xl font-bold mb-2">Order Confirmed!</h1>
-        <p className="text-gray-600">Thank you for your purchase</p>
+        <h1 className="text-3xl font-bold mb-2">
+          {order.paymentStatus === 'captured' ? 'Order Confirmed!' : 'Payment processing'}
+        </h1>
+        <p className="text-gray-600">
+          {order.paymentStatus === 'captured'
+            ? 'Thank you for your purchase. A confirmation email is on its way.'
+            : 'Stripe is confirming this payment. This page updates once the payment is captured.'}
+        </p>
       </div>
 
       <div className="bg-white rounded-lg shadow-md p-6 mb-6">
@@ -39,8 +57,8 @@ export default async function OrderSuccessPage({ params }) {
             <span className="font-semibold">{order.orderNumber}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-600">Status</span>
-            <span className="font-semibold capitalize">{order.status}</span>
+            <span className="text-gray-600">Payment</span>
+            <span className="font-semibold capitalize">{order.paymentStatus}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-600">Total</span>

@@ -1,17 +1,27 @@
+import { randomBytes } from 'crypto'
 import jwt from 'jsonwebtoken'
 import adminUserRepository from '../../domain/repositories/AdminUserRepository'
 import customerRepository from '../../domain/repositories/CustomerRepository'
 
-const JWT_SECRET = process.env.NEXTAUTH_SECRET || 'your-secret-key-change-in-production'
+function getJwtSecret() {
+  const secret = process.env.NEXTAUTH_SECRET
+  const isPlaceholder = !secret || secret === 'your-secret-key-change-in-production' || secret.length < 32
 
-export function createToken(payload, expiresIn = '7d') {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn })
+  if (process.env.NODE_ENV === 'production' && isPlaceholder) {
+    throw new Error('NEXTAUTH_SECRET must be a random string of at least 32 characters')
+  }
+
+  return secret || 'dev-only-secret-change-me'
+}
+
+export function createToken(payload, expiresIn = '12h') {
+  return jwt.sign(payload, getJwtSecret(), { expiresIn })
 }
 
 export function verifyToken(token) {
   try {
-    return jwt.verify(token, JWT_SECRET)
-  } catch (error) {
+    return jwt.verify(token, getJwtSecret())
+  } catch {
     return null
   }
 }
@@ -45,6 +55,6 @@ export async function getCustomer(token) {
 }
 
 export function generateSessionId() {
-  return `sess_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`
+  return `sess_${randomBytes(24).toString('hex')}`
 }
 

@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createOrderAction } from '../../actions/checkout-actions'
 import Input from '../ui/Input'
@@ -9,8 +8,7 @@ import { useState } from 'react'
 import Image from 'next/image'
 import { useToast } from '../ui/ToastProvider'
 
-export default function CheckoutForm({ cart, totals }) {
-  const router = useRouter()
+export default function CheckoutForm({ cart, totals, paymentCancelled = false }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
   const [sameAsShipping, setSameAsShipping] = useState(true)
@@ -81,14 +79,9 @@ export default function CheckoutForm({ cart, totals }) {
       
       const result = await createOrderAction(formData)
 
-      if (result.success) {
-        showToast('Order created successfully!', 'success')
-        // Redirect based on payment method
-        if (result.paymentMethod === 'paypal' && result.paymentResult?.approvalUrl) {
-          window.location.href = result.paymentResult.approvalUrl
-        } else {
-          router.push(result.redirectUrl)
-        }
+      if (result.success && result.checkoutUrl) {
+        window.location.href = result.checkoutUrl
+        return
       } else {
         showToast(result.error || 'Failed to create order', 'error')
         setIsSubmitting(false)
@@ -104,6 +97,11 @@ export default function CheckoutForm({ cart, totals }) {
       {/* Main Form */}
       <div className="lg:col-span-2">
         <form onSubmit={handleSubmit} className="space-y-6">
+          {paymentCancelled && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              Payment was cancelled. Your cart is still here — you can try again when you are ready.
+            </div>
+          )}
           {/* Order Items Summary */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <h2 className="text-xl font-semibold mb-4 text-gray-900">Order Items</h2>
@@ -121,7 +119,6 @@ export default function CheckoutForm({ cart, totals }) {
                           fill
                           className="object-cover"
                           sizes="80px"
-                          unoptimized={image.url.includes('unsplash.com')}
                         />
                       </div>
                     )}
@@ -209,31 +206,12 @@ export default function CheckoutForm({ cart, totals }) {
               </div>
               <h2 className="text-xl font-semibold text-gray-900">Payment Method</h2>
             </div>
-            <div className="space-y-3">
-              <label className="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary-300 transition-colors bg-white">
-                <input type="radio" name="paymentMethod" value="stripe" defaultChecked className="mr-3 w-4 h-4 text-primary-600" />
-                <div className="flex-1">
-                  <span className="font-medium text-gray-900">Credit/Debit Card</span>
-                  <p className="text-sm text-gray-500">Secure payment via Stripe</p>
-                </div>
-                <div className="ml-4">
-                  <div className="flex gap-1">
-                    <div className="w-8 h-5 bg-blue-600 rounded text-white text-xs flex items-center justify-center font-bold">V</div>
-                    <div className="w-8 h-5 bg-orange-500 rounded text-white text-xs flex items-center justify-center font-bold">MC</div>
-                    <div className="w-8 h-5 bg-blue-900 rounded text-white text-xs flex items-center justify-center font-bold">A</div>
-                  </div>
-                </div>
-              </label>
-              <label className="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-primary-300 transition-colors bg-white">
-                <input type="radio" name="paymentMethod" value="paypal" className="mr-3 w-4 h-4 text-primary-600" />
-                <div className="flex-1">
-                  <span className="font-medium text-gray-900">PayPal</span>
-                  <p className="text-sm text-gray-500">Pay with your PayPal account</p>
-                </div>
-                <div className="ml-4">
-                  <span className="text-2xl font-bold text-blue-600">PayPal</span>
-                </div>
-              </label>
+            <input type="hidden" name="paymentMethod" value="stripe" />
+            <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+              <p className="font-medium text-gray-900">Credit or debit card</p>
+              <p className="mt-1 text-sm text-gray-600">
+                You will be redirected to Stripe to pay. Shipping and tax are added to the card charge.
+              </p>
             </div>
           </div>
 
@@ -261,7 +239,7 @@ export default function CheckoutForm({ cart, totals }) {
               </label>
             </div>
             <Button type="submit" variant="trust" className="w-full" size="lg" disabled={isSubmitting || !acceptedTerms}>
-              {isSubmitting ? 'Processing...' : 'Complete Order'}
+              {isSubmitting ? 'Redirecting to Stripe...' : 'Pay with card'}
             </Button>
           </div>
         </form>

@@ -3,14 +3,16 @@ import productService from '../../../../domain/services/ProductService'
 import reviewService from '../../../../domain/services/ReviewService'
 import { getCustomer } from '../../../../lib/auth/session'
 import { cookies } from 'next/headers'
+import Link from 'next/link'
 import ProductDetail from '../../../../components/storefront/ProductDetail'
 
 export async function generateMetadata({ params }) {
+  const { slug } = await params
   await connectDB()
   
   let product
   try {
-    product = await productService.getProductBySlug(params.slug)
+    product = await productService.getProductBySlug(slug)
     product = JSON.parse(JSON.stringify(product))
   } catch (error) {
     product = null
@@ -56,6 +58,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ProductDetailPage({ params }) {
+  const { slug } = await params
   await connectDB()
 
   // Import models to ensure they're registered
@@ -67,7 +70,7 @@ export default async function ProductDetailPage({ params }) {
 
   let product
   try {
-    product = await productService.getProductBySlug(params.slug)
+    product = await productService.getProductBySlug(slug)
     // Convert to plain object
     product = JSON.parse(JSON.stringify(product))
   } catch (error) {
@@ -78,9 +81,9 @@ export default async function ProductDetailPage({ params }) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
         <h1 className="text-2xl font-bold mb-4">Product not found</h1>
-        <a href="/products" className="text-primary-600 hover:underline">
+        <Link href="/products" className="text-primary-600 hover:underline">
           Back to Products
-        </a>
+        </Link>
       </div>
     )
   }
@@ -157,7 +160,7 @@ export default async function ProductDetailPage({ params }) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <ProductDetail

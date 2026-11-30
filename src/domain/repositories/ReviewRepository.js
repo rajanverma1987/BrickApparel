@@ -1,4 +1,13 @@
+import mongoose from 'mongoose'
 import Review from '../models/Review'
+
+function emptyRatingStats() {
+  return {
+    averageRating: 0,
+    totalReviews: 0,
+    ratingDistribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+  }
+}
 
 class ReviewRepository {
   async create(data) {
@@ -72,6 +81,44 @@ class ReviewRepository {
       totalReviews: data.totalReviews,
       ratingDistribution: distribution
     }
+  }
+
+  async getAverageRatings(productIds) {
+    const stats = new Map()
+    const objectIds = []
+
+    for (const id of productIds) {
+      const key = id?.toString?.() || ''
+      if (!mongoose.Types.ObjectId.isValid(key)) continue
+      stats.set(key, emptyRatingStats())
+      objectIds.push(new mongoose.Types.ObjectId(key))
+    }
+
+    if (objectIds.length === 0) return stats
+
+    const rows = await Review.aggregate([
+      { $match: { product: { $in: objectIds }, isApproved: true } },
+      { $group: { _id: { product: '$product', rating: '$rating' }, count: { $sum: 1 } } },
+    ])
+
+    for (const row of rows) {
+      const entry = stats.get(row._id.product.toString())
+      const rating = Number(row._id.rating)
+      if (!entry || entry.ratingDistribution[rating] === undefined) continue
+      entry.ratingDistribution[rating] += row.count
+      entry.totalReviews += row.count
+    }
+
+    for (const entry of stats.values()) {
+      if (entry.totalReviews === 0) continue
+      const weighted = Object.entries(entry.ratingDistribution).reduce(
+        (sum, [rating, count]) => sum + Number(rating) * count,
+        0
+      )
+      entry.averageRating = Math.round((weighted / entry.totalReviews) * 10) / 10
+    }
+
+    return stats
   }
 
   async update(id, data) {

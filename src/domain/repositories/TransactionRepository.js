@@ -41,6 +41,16 @@ class TransactionRepository {
     return await Transaction.findByIdAndUpdate(id, { status }, { new: true })
   }
 
+  async claimCapture(id, intentId) {
+    const update = { status: 'captured' }
+    if (intentId) update.intentId = intentId
+    return await Transaction.findOneAndUpdate(
+      { _id: id, status: { $in: ['pending', 'authorized'] } },
+      update,
+      { new: true }
+    )
+  }
+
   async addWebhookEvent(id, event) {
     return await Transaction.findByIdAndUpdate(
       id,

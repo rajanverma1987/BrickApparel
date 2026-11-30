@@ -41,7 +41,6 @@ export default function ProductImages({ defaultImage, productName, variants, sel
             className="object-cover transition-opacity duration-300"
             priority
             sizes="(max-width: 768px) 100vw, 50vw"
-            unoptimized={currentImage.url.includes('unsplash.com')}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gray-400">

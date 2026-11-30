@@ -18,20 +18,9 @@ export default function ImageUpload({
   // Update urlImages when defaultValue changes (for edit forms)
   useEffect(() => {
     if (defaultValue) {
-      // Separate uploaded images (starting with /uploads/ or S3 URLs) from external URLs
       const lines = defaultValue.split('\n').filter(url => url.trim())
-      const uploaded = lines.filter(url => 
-        url.startsWith('/uploads/') || 
-        url.includes('s3.amazonaws.com') || 
-        url.includes('amazonaws.com') ||
-        (url.startsWith('http') && (url.includes('/products/variants/') || url.includes('/variants/')))
-      )
-      const urls = lines.filter(url => 
-        !url.startsWith('/uploads/') && 
-        !url.includes('s3.amazonaws.com') && 
-        !url.includes('amazonaws.com') &&
-        !(url.startsWith('http') && (url.includes('/products/variants/') || url.includes('/variants/')))
-      )
+      const uploaded = lines.filter(url => url.startsWith('/uploads/'))
+      const urls = lines.filter(url => !url.startsWith('/uploads/'))
       
       setUploadedImages(uploaded)
       setUrlImages(urls.join('\n'))

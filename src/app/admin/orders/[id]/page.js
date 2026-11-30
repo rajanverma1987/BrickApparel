@@ -120,7 +120,6 @@ export default async function AdminOrderDetailPage({ params }) {
                           fill
                           className="object-cover"
                           sizes="80px"
-                          unoptimized={image.url.includes('unsplash.com')}
                         />
                       </div>
                     )}

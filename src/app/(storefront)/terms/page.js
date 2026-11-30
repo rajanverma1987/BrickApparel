@@ -54,8 +54,8 @@ export default function TermsPage() {
               accept or reject your order for any reason, including product availability, errors in pricing, or suspected fraud.
             </p>
             <p className="mt-4">
-              Payment must be received before we ship your order. We accept major credit cards and PayPal. All payments are 
-              processed securely through our payment processors.
+              Payment must be received before we ship your order. We accept major credit and debit cards through Stripe. All payments are 
+              processed securely through Stripe.
             </p>
           </section>
 

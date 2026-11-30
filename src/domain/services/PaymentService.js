@@ -1,185 +1,149 @@
 import * as stripeLib from '../../lib/payments/stripe'
-import * as paypalLib from '../../lib/payments/paypal'
 import transactionRepository from '../repositories/TransactionRepository'
 import orderRepository from '../repositories/OrderRepository'
 import orderService from './OrderService'
+import cartService from './CartService'
+import emailService from './EmailService'
 
 class PaymentService {
-  async createStripePaymentIntent(orderId, amount, currency = 'usd') {
-    const order = await orderRepository.findById(orderId)
-    if (!order) {
-      throw new Error('Order not found')
-    }
-
-    const paymentIntent = await stripeLib.createPaymentIntent(amount, currency, {
-      orderId: orderId.toString(),
-      orderNumber: order.orderNumber,
+  async createStripeCheckoutSession({ order, customerEmail, cartSessionId, successUrl, cancelUrl }) {
+    const session = await stripeLib.createCheckoutSession({
+      order,
+      successUrl,
+      cancelUrl,
+      customerEmail,
+      cartSessionId,
     })
 
-    // Create transaction record
     const transaction = await transactionRepository.create({
-      order: orderId,
+      order: order._id,
       provider: 'stripe',
-      transactionId: paymentIntent.id,
-      intentId: paymentIntent.id,
-      amount,
-      currency,
+      transactionId: session.id,
+      intentId: typeof session.payment_intent === 'string' ? session.payment_intent : undefined,
+      amount: order.total,
+      currency: 'USD',
       status: 'pending',
+      metadata: {
+        orderNumber: order.orderNumber,
+        customerEmail,
+        cartSessionId,
+      },
     })
 
-    await orderRepository.addTransaction(orderId, transaction._id)
+    await orderRepository.addTransaction(order._id, transaction._id)
 
     return {
-      clientSecret: paymentIntent.client_secret,
+      checkoutUrl: session.url,
+      sessionId: session.id,
       transactionId: transaction._id,
-      intentId: paymentIntent.id,
     }
   }
 
-  async createPayPalOrder(orderId, amount, currency = 'USD') {
-    const order = await orderRepository.findById(orderId)
-    if (!order) {
-      throw new Error('Order not found')
+  async confirmCheckoutSession(sessionId) {
+    const session = await stripeLib.retrieveCheckoutSession(sessionId)
+    if (!session?.metadata?.orderId) {
+      throw new Error('Stripe session is missing the order')
     }
-
-    const paypalOrder = await paypalLib.createOrder(amount, currency, {
-      orderId: orderId.toString(),
-      orderNumber: order.orderNumber,
-    })
-
-    // Create transaction record
-    const transaction = await transactionRepository.create({
-      order: orderId,
-      provider: 'paypal',
-      transactionId: paypalOrder.id,
-      intentId: paypalOrder.id,
-      amount,
-      currency,
-      status: 'pending',
-    })
-
-    await orderRepository.addTransaction(orderId, transaction._id)
-
-    return {
-      orderId: paypalOrder.id,
-      approvalUrl: paypalOrder.links.find((link) => link.rel === 'approve')?.href,
-      transactionId: transaction._id,
-    }
+    return await this.applyCheckoutSession(session)
   }
 
   async handleStripeWebhook(event) {
-    const transaction = await transactionRepository.findByTransactionId(event.data.object.id)
-    if (!transaction) {
-      throw new Error('Transaction not found')
-    }
+    const sessionEvents = new Set([
+      'checkout.session.completed',
+      'checkout.session.async_payment_succeeded',
+      'checkout.session.async_payment_failed',
+      'checkout.session.expired',
+    ])
 
-    // Record webhook event
-    await transactionRepository.addWebhookEvent(transaction._id, {
-      eventId: event.id,
-      eventType: event.type,
-      payload: event.data.object,
-    })
-
-    let paymentStatus = transaction.status
-
-    switch (event.type) {
-      case 'payment_intent.succeeded':
-        paymentStatus = 'captured'
-        await orderService.updatePaymentStatus(transaction.order.toString(), 'captured')
-        break
-      case 'payment_intent.payment_failed':
-        paymentStatus = 'failed'
-        await orderService.updatePaymentStatus(transaction.order.toString(), 'failed')
-        break
-      case 'payment_intent.amount_capturable_updated':
-        paymentStatus = 'authorized'
-        await orderService.updatePaymentStatus(transaction.order.toString(), 'authorized')
-        break
-      case 'charge.refunded':
-        paymentStatus = 'refunded'
-        await orderService.updatePaymentStatus(transaction.order.toString(), 'refunded')
-        break
-    }
-
-    await transactionRepository.updateStatus(transaction._id, paymentStatus)
-
-    return { success: true, transactionId: transaction._id }
-  }
-
-  async handlePayPalWebhook(event) {
-    const transaction = await transactionRepository.findByTransactionId(event.resource.id)
-    if (!transaction) {
-      // Try to find by order ID
-      const order = await orderRepository.findByOrderNumber(event.resource.custom_id)
-      if (order && order.transactions.length > 0) {
-        const tx = await transactionRepository.findById(order.transactions[0])
-        if (tx) {
-          await transactionRepository.addWebhookEvent(tx._id, {
-            eventId: event.id,
-            eventType: event.event_type,
-            payload: event.resource,
-          })
-          return { success: true, transactionId: tx._id }
-        }
+    if (sessionEvents.has(event.type)) {
+      const session = event.data.object
+      const transaction = await this.findSessionTransaction(session)
+      if (transaction && await this.eventAlreadyRecorded(transaction, event.id)) {
+        return { success: true, duplicate: true }
       }
-      throw new Error('Transaction not found')
+      if (transaction) {
+        await transactionRepository.addWebhookEvent(transaction._id, {
+          eventId: event.id,
+          eventType: event.type,
+          payload: session,
+        })
+      }
+
+      if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
+        return await this.applyCheckoutSession(session)
+      }
+
+      return await this.markCheckoutFailed(session)
     }
 
-    // Record webhook event
-    await transactionRepository.addWebhookEvent(transaction._id, {
-      eventId: event.id,
-      eventType: event.event_type,
-      payload: event.resource,
-    })
+    if (event.type === 'charge.refunded') {
+      const paymentIntentId = event.data.object.payment_intent
+      const transaction = paymentIntentId
+        ? await transactionRepository.findByIntentId(paymentIntentId)
+        : null
 
-    let paymentStatus = transaction.status
+      if (!transaction) {
+        return { success: true, ignored: true }
+      }
+      if (await this.eventAlreadyRecorded(transaction, event.id)) {
+        return { success: true, duplicate: true }
+      }
 
-    switch (event.event_type) {
-      case 'PAYMENT.CAPTURE.COMPLETED':
-        paymentStatus = 'captured'
-        await orderService.updatePaymentStatus(transaction.order.toString(), 'captured')
-        break
-      case 'PAYMENT.CAPTURE.REFUNDED':
-        paymentStatus = 'refunded'
-        await orderService.updatePaymentStatus(transaction.order.toString(), 'refunded')
-        break
-      case 'PAYMENT.CAPTURE.DENIED':
-        paymentStatus = 'failed'
-        await orderService.updatePaymentStatus(transaction.order.toString(), 'failed')
-        break
+      await transactionRepository.addWebhookEvent(transaction._id, {
+        eventId: event.id,
+        eventType: event.type,
+        payload: event.data.object,
+      })
+
+      if (transaction.status !== 'refunded') {
+        await transactionRepository.updateStatus(transaction._id, 'refunded')
+        await orderService.markPaymentRefunded(transaction.order.toString())
+      }
+
+      return { success: true, transactionId: transaction._id }
     }
 
-    await transactionRepository.updateStatus(transaction._id, paymentStatus)
-
-    return { success: true, transactionId: transaction._id }
+    return { success: true, ignored: true }
   }
 
-  async captureStripePayment(intentId) {
-    const transaction = await transactionRepository.findByIntentId(intentId)
+  async applyCheckoutSession(session) {
+    const transaction = await this.findSessionTransaction(session)
     if (!transaction) {
       throw new Error('Transaction not found')
     }
 
-    const paymentIntent = await stripeLib.capturePaymentIntent(intentId)
-    
-    await transactionRepository.updateStatus(transaction._id, 'captured')
-    await orderService.updatePaymentStatus(transaction.order.toString(), 'captured')
-
-    return paymentIntent
-  }
-
-  async capturePayPalOrder(orderId) {
-    const transaction = await transactionRepository.findByIntentId(orderId)
-    if (!transaction) {
-      throw new Error('Transaction not found')
+    const paid = session.payment_status === 'paid'
+    if (!paid) {
+      return { success: true, pending: true, orderId: session.metadata?.orderId }
     }
 
-    const capture = await paypalLib.captureOrder(orderId)
-    
-    await transactionRepository.updateStatus(transaction._id, 'captured')
-    await orderService.updatePaymentStatus(transaction.order.toString(), 'captured')
+    const intentId = typeof session.payment_intent === 'string' ? session.payment_intent : undefined
+    if (intentId && transaction.intentId !== intentId) {
+      await transactionRepository.update(transaction._id, { intentId })
+    }
+    await transactionRepository.claimCapture(transaction._id, intentId)
+    const markedOrder = await orderService.markPaymentCaptured(session.metadata.orderId)
 
-    return capture
+    if (markedOrder) {
+      await this.finalizePaidOrder(session)
+    }
+
+    return { success: true, orderId: session.metadata.orderId }
+  }
+
+  async markCheckoutFailed(session) {
+    const transaction = await this.findSessionTransaction(session)
+    if (!transaction || transaction.status === 'captured' || transaction.status === 'refunded') {
+      return { success: true, ignored: true }
+    }
+
+    if (transaction.status !== 'failed') {
+      await transactionRepository.updateStatus(transaction._id, 'failed')
+    }
+    if (session.metadata?.orderId) {
+      await orderService.markPaymentFailed(session.metadata.orderId)
+    }
+    return { success: true }
   }
 
   async refundStripePayment(intentId, amount = null) {
@@ -189,27 +153,49 @@ class PaymentService {
     }
 
     const refund = await stripeLib.createRefund(intentId, amount)
-    
     await transactionRepository.updateStatus(transaction._id, 'refunded')
-    await orderService.updatePaymentStatus(transaction.order.toString(), 'refunded')
-
+    await orderService.markPaymentRefunded(transaction.order.toString())
     return refund
   }
 
-  async refundPayPalPayment(captureId, amount = null) {
-    const transaction = await transactionRepository.findByTransactionId(captureId)
-    if (!transaction) {
-      throw new Error('Transaction not found')
+  async findSessionTransaction(session) {
+    const bySession = await transactionRepository.findByTransactionId(session.id)
+    if (bySession) return bySession
+
+    if (session.metadata?.orderId) {
+      const transactions = await transactionRepository.findByOrder(session.metadata.orderId)
+      return transactions[0] || null
     }
 
-    const refund = await paypalLib.refundOrder(captureId, amount, transaction.currency)
-    
-    await transactionRepository.updateStatus(transaction._id, 'refunded')
-    await orderService.updatePaymentStatus(transaction.order.toString(), 'refunded')
+    return null
+  }
 
-    return refund
+  async eventAlreadyRecorded(transaction, eventId) {
+    return Boolean(transaction.webhookEvents?.some((event) => event.eventId === eventId))
+  }
+
+  async finalizePaidOrder(session) {
+    const cartSessionId = session.metadata?.cartSessionId
+    if (cartSessionId) {
+      try {
+        await cartService.clearCart(cartSessionId)
+      } catch (error) {
+        console.error('Failed to clear cart after payment:', error)
+      }
+    }
+
+    const email = session.customer_details?.email || session.customer_email || session.metadata?.customerEmail
+    if (!email || !session.metadata?.orderId) return
+
+    try {
+      const order = await orderRepository.findById(session.metadata.orderId)
+      if (!order) return
+      await emailService.sendOrderConfirmation(order, email)
+      await emailService.sendOrderAlert(order)
+    } catch (error) {
+      console.error('Email sending failed:', error)
+    }
   }
 }
 
 export default new PaymentService()
-

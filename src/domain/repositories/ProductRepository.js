@@ -1,5 +1,8 @@
+import mongoose from 'mongoose'
 import Product from '../models/Product'
 import Category from '../models/Category' // Ensure Category model is registered
+
+const LISTING_SELECT = 'name slug shortDescription images variants.price'
 
 class ProductRepository {
   async create(data) {
@@ -16,29 +19,54 @@ class ProductRepository {
 
   async findAll(filters = {}, options = {}) {
     const query = { isActive: true, ...filters }
-    let mongooseQuery = Product.find(query).populate('category').sort({ createdAt: -1 })
-    
+    let mongooseQuery = Product.find(query).sort({ createdAt: -1 })
+    mongooseQuery = options.listing
+      ? mongooseQuery.select(LISTING_SELECT).lean()
+      : mongooseQuery.populate('category')
+
     if (options.limit) {
       mongooseQuery = mongooseQuery.limit(options.limit)
     }
-    
+
     return await mongooseQuery
   }
 
-  async search(searchTerm, filters = {}) {
+  async search(searchTerm, filters = {}, options = {}) {
     const query = {
       isActive: true,
       $text: { $search: searchTerm },
       ...filters,
     }
-    return await Product.find(query)
-      .populate('category')
-      .sort({ score: { $meta: 'textScore' } })
+    let mongooseQuery = Product.find(query).sort({ score: { $meta: 'textScore' } })
+    mongooseQuery = options.listing
+      ? mongooseQuery.select(LISTING_SELECT).lean()
+      : mongooseQuery.populate('category')
+    return await mongooseQuery
   }
 
-  async findByCategory(categoryId, filters = {}) {
+  async countActiveByCategory(categoryIds) {
+    const ids = categoryIds
+      .map((id) => id?.toString?.() || '')
+      .filter((id) => mongoose.Types.ObjectId.isValid(id))
+      .map((id) => new mongoose.Types.ObjectId(id))
+
+    if (ids.length === 0) return new Map()
+
+    const rows = await Product.aggregate([
+      { $match: { category: { $in: ids }, isActive: true } },
+      { $group: { _id: '$category', count: { $sum: 1 } } },
+    ])
+
+    return new Map(rows.map((row) => [row._id.toString(), row.count]))
+  }
+
+  async findByCategory(categoryId, filters = {}, options = {}) {
     const query = { category: categoryId, isActive: true, ...filters }
-    return await Product.find(query).populate('category').sort({ createdAt: -1 })
+    let mongooseQuery = Product.find(query).sort({ createdAt: -1 })
+    mongooseQuery = options.listing
+      ? mongooseQuery.select(LISTING_SELECT).lean()
+      : mongooseQuery.populate('category')
+    return await mongooseQuery
   }
 
   async update(id, data) {

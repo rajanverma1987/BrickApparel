@@ -63,8 +63,9 @@ async function deleteCategoryAction(formData) {
 }
 
 export default async function AdminCategoryEditPage({ params }) {
+  const { id } = await params
   // Redirect if trying to access "new" as an ID
-  if (params.id === 'new') {
+  if (id === 'new') {
     redirect('/admin/categories/new')
   }
 
@@ -79,7 +80,7 @@ export default async function AdminCategoryEditPage({ params }) {
   await import('../../../../domain/models/Category')
 
   const [category, allCategories] = await Promise.all([
-    categoryRepository.findById(params.id),
+    categoryRepository.findById(id),
     categoryRepository.findAll({}),
   ])
 

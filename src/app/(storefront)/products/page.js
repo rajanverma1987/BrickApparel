@@ -1,12 +1,11 @@
-import connectDB from '../../../lib/db/mongoose'
-import productRepository from '../../../domain/repositories/ProductRepository'
-import categoryRepository from '../../../domain/repositories/CategoryRepository'
-import reviewService from '../../../domain/services/ReviewService'
+import Link from 'next/link'
+import { getProductCatalog } from '../../../lib/storefront/catalog'
 import ProductGrid from '../../../components/storefront/ProductGrid'
 
 export async function generateMetadata({ searchParams }) {
-  const category = searchParams?.category
-  const search = searchParams?.search
+  const resolvedSearchParams = await searchParams
+  const category = resolvedSearchParams?.category
+  const search = resolvedSearchParams?.search
 
   if (search) {
     return {
@@ -32,63 +31,10 @@ export async function generateMetadata({ searchParams }) {
 }
 
 export default async function ProductsPage({ searchParams }) {
-  await connectDB()
-
-  // Import models to ensure they're registered
-  await import('../../../domain/models/Product')
-  await import('../../../domain/models/Review')
-  await import('../../../domain/models/Order')
-  await import('../../../domain/models/Customer')
-  await import('../../../domain/models/Guest')
-
-  const category = searchParams?.category
-  const search = searchParams?.search
-
-  let products = []
-
-  if (search) {
-    products = await productRepository.search(search)
-  } else if (category) {
-    const categoryDoc = await categoryRepository.findBySlug(category)
-    if (categoryDoc) {
-      products = await productRepository.findByCategory(categoryDoc._id)
-    }
-  } else {
-    products = await productRepository.findAll()
-  }
-
-  const categories = await categoryRepository.findAll()
-
-  // Convert Mongoose documents to plain objects
-  const productsData = products.map(p => JSON.parse(JSON.stringify(p)))
-  const categoriesData = categories.map(c => JSON.parse(JSON.stringify(c)))
-
-  // Fetch rating stats for each product
-  const productsWithRatings = await Promise.all(
-    productsData.map(async (product) => {
-      try {
-        const productId = product._id?.toString() || product._id
-        const ratingStats = await reviewService.getProductRatingStats(productId)
-        // Serialize ratingStats to ensure it's a plain object
-        const serializedStats = JSON.parse(JSON.stringify(ratingStats))
-        // Always include ratingStats, even if 0, so component can decide
-        return {
-          ...product,
-          ratingStats: serializedStats
-        }
-      } catch (error) {
-        console.error(`Error fetching rating for product ${product._id}:`, error)
-        return { 
-          ...product, 
-          ratingStats: {
-            averageRating: 0,
-            totalReviews: 0,
-            ratingDistribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }
-          }
-        }
-      }
-    })
-  )
+  const resolvedSearchParams = await searchParams
+  const category = resolvedSearchParams?.category || ''
+  const search = resolvedSearchParams?.search || ''
+  const { products: productsWithRatings, categories: categoriesData } = await getProductCatalog(category, search)
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -99,12 +45,12 @@ export default async function ProductsPage({ searchParams }) {
             <h3 className="font-bold text-lg mb-4 text-gray-800">Categories</h3>
             <ul className="space-y-2">
               <li>
-                <a
+                <Link
                   href="/products"
                   className="text-gray-700 hover:text-primary-600 hover:font-semibold transition-all block py-2 px-3 rounded-lg hover:bg-primary-50"
                 >
                   All Products
-                </a>
+                </Link>
               </li>
               {categoriesData.map((cat) => (
                 <li key={cat._id.toString()}>

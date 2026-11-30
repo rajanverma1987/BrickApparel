@@ -65,6 +65,7 @@ async function deleteContentBlockAction(formData) {
 }
 
 export default async function AdminContentEditPage({ params }) {
+  const { id } = await params
   const admin = await getAdminSession()
   
   if (!admin) {
@@ -78,7 +79,7 @@ export default async function AdminContentEditPage({ params }) {
 
   let block
   try {
-    block = await contentBlockRepository.findById(params.id)
+    block = await contentBlockRepository.findById(id)
     if (!block) {
       return (
         <div>

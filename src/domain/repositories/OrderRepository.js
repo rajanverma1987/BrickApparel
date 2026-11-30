@@ -65,6 +65,30 @@ class OrderRepository {
     return await Order.findByIdAndUpdate(id, { paymentStatus }, { new: true })
   }
 
+  async markPaymentCaptured(id) {
+    return await Order.findOneAndUpdate(
+      { _id: id, paymentStatus: { $in: ['pending', 'authorized'] } },
+      { paymentStatus: 'captured', status: 'captured' },
+      { new: true }
+    )
+  }
+
+  async markPaymentFailed(id) {
+    return await Order.findOneAndUpdate(
+      { _id: id, paymentStatus: 'pending', status: 'pending' },
+      { paymentStatus: 'failed', status: 'cancelled' },
+      { new: true }
+    )
+  }
+
+  async markPaymentRefunded(id) {
+    return await Order.findOneAndUpdate(
+      { _id: id, paymentStatus: 'captured' },
+      { paymentStatus: 'refunded', status: 'refunded' },
+      { new: true }
+    )
+  }
+
   async addTransaction(orderId, transactionId) {
     return await Order.findByIdAndUpdate(
       orderId,

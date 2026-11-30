@@ -1,14 +1,24 @@
 'use server'
 
 import { cookies } from 'next/headers'
-import { redirect } from 'next/navigation'
-import { revalidatePath } from 'next/cache'
 import connectDB from '../lib/db/mongoose'
 import cartService from '../domain/services/CartService'
 import orderService from '../domain/services/OrderService'
 import paymentService from '../domain/services/PaymentService'
-import emailService from '../domain/services/EmailService'
-import { generateSessionId } from '../lib/auth/session'
+import { assertStripeConfigured } from '../lib/payments/stripe'
+
+function resolveAppBaseUrl() {
+  const configured = process.env.APP_URL?.trim()
+  const local = process.env.NEXTAUTH_URL?.trim() || 'http://localhost:3000'
+  const raw = configured || local
+  if (raw.startsWith('http://') || raw.startsWith('https://')) {
+    return raw.replace(/\/$/, '')
+  }
+  if (process.env.NODE_ENV === 'production') {
+    return `https://${raw.replace(/\/$/, '')}`
+  }
+  return local.replace(/\/$/, '')
+}
 
 export async function createOrderAction(formData) {
   try {
@@ -51,57 +61,38 @@ export async function createOrderAction(formData) {
     }
 
     const guestEmail = formData.get('email')
-    const paymentMethod = formData.get('paymentMethod')
+    assertStripeConfigured()
 
-    // Create order
     const order = await orderService.createOrder(
       cart,
       shippingAddress,
       billingAddress,
-      null, // customerId - would be set if logged in
+      null,
       guestEmail
     )
 
-    // Send emails
+    const baseUrl = resolveAppBaseUrl()
+
     try {
-      await emailService.sendOrderConfirmation(order, guestEmail)
-      await emailService.sendOrderAlert(order)
-    } catch (emailError) {
-      console.error('Email sending failed:', emailError)
-      // Don't fail the order if email fails
-    }
+      const paymentResult = await paymentService.createStripeCheckoutSession({
+        order,
+        customerEmail: guestEmail,
+        cartSessionId: sessionId,
+        successUrl: `${baseUrl}/order-success/${order._id}?session_id={CHECKOUT_SESSION_ID}`,
+        cancelUrl: `${baseUrl}/checkout?cancelled=1`,
+      })
 
-    // Create payment intent/order
-    let paymentResult = null
-    if (paymentMethod === 'stripe') {
-      paymentResult = await paymentService.createStripePaymentIntent(
-        order._id.toString(),
-        order.total,
-        'usd'
-      )
-    } else if (paymentMethod === 'paypal') {
-      paymentResult = await paymentService.createPayPalOrder(
-        order._id.toString(),
-        order.total,
-        'USD'
-      )
-    }
-
-    // Clear cart
-    await cartService.clearCart(sessionId)
-
-    return {
-      success: true,
-      orderId: order._id.toString(),
-      orderNumber: order.orderNumber,
-      paymentMethod,
-      paymentResult,
-      redirectUrl: paymentMethod === 'paypal' && paymentResult?.approvalUrl 
-        ? paymentResult.approvalUrl 
-        : `/order-success/${order._id}`,
+      return {
+        success: true,
+        orderId: order._id.toString(),
+        orderNumber: order.orderNumber,
+        checkoutUrl: paymentResult.checkoutUrl,
+      }
+    } catch (paymentError) {
+      await orderService.markPaymentFailed(order._id.toString())
+      return { success: false, error: paymentError.message }
     }
   } catch (error) {
     return { success: false, error: error.message }
   }
 }
-

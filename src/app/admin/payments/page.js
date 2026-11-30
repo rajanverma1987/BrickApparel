@@ -37,7 +37,6 @@ export default async function AdminPaymentsPage() {
     .reduce((sum, t) => sum + (t.amount || 0), 0)
 
   const stripeCount = allTransactions.filter(t => t.provider === 'stripe').length
-  const paypalCount = allTransactions.filter(t => t.provider === 'paypal').length
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -59,8 +58,6 @@ export default async function AdminPaymentsPage() {
   const getProviderBadge = (provider) => {
     if (provider === 'stripe') {
       return <span className="px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-800">Stripe</span>
-    } else if (provider === 'paypal') {
-      return <span className="px-2 py-1 text-xs font-semibold rounded bg-yellow-100 text-yellow-800">PayPal</span>
     }
     return <span className="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-800">{provider}</span>
   }
@@ -92,7 +89,7 @@ export default async function AdminPaymentsPage() {
           <h3 className="text-sm font-medium text-gray-500 mb-2">Total Transactions</h3>
           <p className="text-3xl font-bold">{allTransactions.length}</p>
           <p className="text-xs text-gray-500 mt-1">
-            {stripeCount} Stripe, {paypalCount} PayPal
+            {stripeCount} Stripe
           </p>
         </Card>
       </div>

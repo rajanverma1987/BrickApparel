@@ -57,19 +57,72 @@ class OrderService {
       tax,
       total,
       status: 'pending',
+      paymentMethod: 'stripe',
       paymentStatus: 'pending',
     }
 
-    const order = await orderRepository.create(orderData)
+    return await orderRepository.create(orderData)
+  }
 
-    // Adjust inventory
+  async markPaymentCaptured(orderId) {
+    const existing = await orderRepository.findById(orderId)
+    if (!existing) {
+      throw new Error('Order not found')
+    }
+    if (existing.paymentStatus === 'captured') {
+      return null
+    }
+
+    const order = await orderRepository.markPaymentCaptured(orderId)
+    if (!order) {
+      return null
+    }
+
     await inventoryService.adjustInventoryOnOrder(order)
-
-    // Create notification
     await notificationRepository.create({
       type: 'new_order',
       title: 'New Order',
-      message: `New order #${orderNumber} received`,
+      message: `New order #${order.orderNumber} received`,
+      order: order._id,
+    })
+    await notificationRepository.create({
+      type: 'payment_captured',
+      title: 'Payment Captured',
+      message: `Order #${order.orderNumber} payment status: captured`,
+      order: order._id,
+    })
+
+    return order
+  }
+
+  async markPaymentFailed(orderId) {
+    const order = await orderRepository.markPaymentFailed(orderId)
+    if (!order) return null
+
+    await notificationRepository.create({
+      type: 'order_status_change',
+      title: 'Payment Failed',
+      message: `Order #${order.orderNumber} payment was not completed`,
+      order: order._id,
+    })
+
+    return order
+  }
+
+  async markPaymentRefunded(orderId) {
+    const existing = await orderRepository.findById(orderId)
+    if (!existing || existing.paymentStatus !== 'captured') {
+      return existing
+    }
+
+    const order = await orderRepository.markPaymentRefunded(orderId)
+    if (!order) return null
+
+    await inventoryService.restoreInventoryOnRefund(order)
+    await notificationRepository.create({
+      type: 'payment_refunded',
+      title: 'Payment Refunded',
+      message: `Order #${order.orderNumber} payment status: refunded`,
       order: order._id,
     })
 
@@ -125,15 +178,17 @@ class OrderService {
       throw new Error('Order not found')
     }
 
-    // Update order status based on payment status
-    let orderStatus = order.status
-    if (paymentStatus === 'captured' && order.status === 'authorized') {
-      orderStatus = 'captured'
-    } else if (paymentStatus === 'refunded') {
-      orderStatus = 'refunded'
-      // Restore inventory
-      await inventoryService.restoreInventoryOnRefund(order)
+    if (paymentStatus === 'captured') {
+      return await this.markPaymentCaptured(id)
     }
+    if (paymentStatus === 'refunded') {
+      return await this.markPaymentRefunded(id)
+    }
+    if (paymentStatus === 'failed') {
+      return await this.markPaymentFailed(id)
+    }
+
+    let orderStatus = order.status
 
     const updatedOrder = await orderRepository.update(id, {
       paymentStatus,

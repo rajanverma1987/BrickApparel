@@ -9,18 +9,15 @@ export default async function CategoriesPage() {
   await connectDB()
 
   const categories = await categoryRepository.findAll()
-  
-  // Get product count for each category
-  const categoriesWithCounts = await Promise.all(
-    categories.map(async (category) => {
-      const products = await productRepository.findByCategory(category._id)
-      const categoryObj = category.toObject ? category.toObject() : category
-      return {
-        ...JSON.parse(JSON.stringify(categoryObj)),
-        productCount: products.length,
-      }
-    })
-  )
+  const counts = await productRepository.countActiveByCategory(categories.map((category) => category._id))
+  const categoriesWithCounts = categories.map((category) => {
+    const categoryObj = category.toObject ? category.toObject() : category
+    const plain = JSON.parse(JSON.stringify(categoryObj))
+    return {
+      ...plain,
+      productCount: counts.get(plain._id.toString()) || 0,
+    }
+  })
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

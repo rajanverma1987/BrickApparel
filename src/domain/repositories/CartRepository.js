@@ -5,6 +5,12 @@ class CartRepository {
     return await Cart.findOne({ sessionId }).populate('items.product')
   }
 
+  async countItems(sessionId) {
+    const cart = await Cart.findOne({ sessionId }).select('items.quantity').lean()
+    if (!cart?.items?.length) return 0
+    return cart.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
+  }
+
   async findByCustomerId(customerId) {
     return await Cart.findOne({ customerId }).populate('items.product')
   }

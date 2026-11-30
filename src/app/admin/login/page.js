@@ -1,71 +1,77 @@
 import { redirect } from 'next/navigation'
+import { headers, cookies } from 'next/headers'
+import bcrypt from 'bcryptjs'
 import { getAdminSession } from '../../../lib/auth/admin-auth'
-import { cookies } from 'next/headers'
 import connectDB from '../../../lib/db/mongoose'
 import adminUserRepository from '../../../domain/repositories/AdminUserRepository'
 import { createToken } from '../../../lib/auth/session'
+import { clearLoginFailures, isLoginAllowed, recordLoginFailure } from '../../../lib/security/login-rate-limit'
 import LoginForm from '../../../components/admin/LoginForm'
+
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync('not-a-real-admin-password', 12)
+const COOKIE_BASE = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax',
+  path: '/',
+}
 
 async function loginAction(formData) {
   'use server'
-  
+
+  const email = String(formData.get('email') || '').trim().toLowerCase()
+  const password = String(formData.get('password') || '')
+  const rememberMe = formData.get('rememberMe') === 'on'
+  const headerStore = await headers()
+  const ip = headerStore.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
+  const rateKey = `${ip}:${email}`
+
+  if (!isLoginAllowed(rateKey)) {
+    return { success: false, error: 'Too many login attempts. Try again in 15 minutes.' }
+  }
+
   try {
     await connectDB()
 
-    const email = formData.get('email')
-    const password = formData.get('password')
-    const rememberMe = formData.get('rememberMe') === 'on'
+    const admin = email ? await adminUserRepository.findByEmail(email) : null
+    const passwordHash = admin?.password || DUMMY_PASSWORD_HASH
+    const passwordMatches = await bcrypt.compare(password, passwordHash)
+    const isValid = Boolean(admin?.isActive && passwordMatches)
 
-    const admin = await adminUserRepository.findByEmail(email)
-    if (!admin || !admin.isActive) {
-      return { success: false, error: 'Invalid credentials' }
-    }
-
-    const isValid = await admin.comparePassword(password)
     if (!isValid) {
+      recordLoginFailure(rateKey)
       return { success: false, error: 'Invalid credentials' }
     }
 
-    const token = createToken({ adminId: admin._id.toString() })
+    clearLoginFailures(rateKey)
+
+    const maxAge = rememberMe ? 30 * 24 * 60 * 60 : 12 * 60 * 60
+    const token = createToken({ adminId: admin._id.toString() }, rememberMe ? '30d' : '12h')
     const cookieStore = await cookies()
-    
-    // Set cookie expiration based on "Remember Me" checkbox
-    // If checked: 30 days, otherwise: 7 days (session-like)
-    const maxAge = rememberMe 
-      ? 30 * 24 * 60 * 60  // 30 days
-      : 7 * 24 * 60 * 60   // 7 days
-    
+
     cookieStore.set('adminToken', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: maxAge,
+      ...COOKIE_BASE,
+      maxAge,
     })
 
-    // Store email in cookie if "Remember Me" is checked
     if (rememberMe) {
       cookieStore.set('adminRememberedEmail', email, {
-        httpOnly: false, // Needs to be accessible by client-side JavaScript
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 30 * 24 * 60 * 60, // 30 days
+        ...COOKIE_BASE,
+        maxAge: 30 * 24 * 60 * 60,
       })
       cookieStore.set('adminRememberMe', 'true', {
-        httpOnly: false,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
+        ...COOKIE_BASE,
         maxAge: 30 * 24 * 60 * 60,
       })
     } else {
-      // Clear remember me cookies if unchecked
       cookieStore.delete('adminRememberedEmail')
       cookieStore.delete('adminRememberMe')
     }
 
-    // Return success instead of redirecting to avoid redirect error
     return { success: true }
   } catch (error) {
-    return { success: false, error: error.message }
+    console.error('Admin login failed:', error)
+    return { success: false, error: 'Unable to sign in. Try again.' }
   }
 }
 

@@ -18,8 +18,7 @@ A full-featured clothing e-commerce platform built with Next.js, MongoDB, and mo
   - Real-time notifications
 
 - **Payments**
-  - Stripe integration
-  - PayPal integration
+  - Stripe Checkout
   - Webhook handling
   - Refund support
 
@@ -31,13 +30,13 @@ A full-featured clothing e-commerce platform built with Next.js, MongoDB, and mo
 
 ## Tech Stack
 
-- **Framework**: Next.js 14 (App Router)
+- **Framework**: Next.js 16 (App Router)
 - **Database**: MongoDB with Mongoose
 - **Styling**: Tailwind CSS
-- **Payments**: Stripe, PayPal
+- **Payments**: Stripe
 - **AI**: OpenAI (for image generation)
 - **Email**: Nodemailer
-- **Storage**: AWS S3
+- **Storage**: Server filesystem (`public/uploads`)
 
 ## Getting Started
 
@@ -46,8 +45,6 @@ A full-featured clothing e-commerce platform built with Next.js, MongoDB, and mo
 - Node.js 18+ 
 - MongoDB (local or Atlas)
 - Stripe account
-- PayPal account (for PayPal integration)
-- AWS account (for image storage)
 - OpenAI API key (for AI image generation)
 
 ### Installation
@@ -70,9 +67,7 @@ cp .env.example .env.local
 
 Edit `.env.local` with your configuration:
 - MongoDB connection string
-- Stripe keys
-- PayPal credentials
-- AWS credentials
+- Stripe secret key and webhook secret
 - OpenAI API key
 - SMTP settings
 
@@ -136,19 +131,18 @@ Default credentials (after seeding):
 ## Payment Testing
 
 ### Stripe
-Use Stripe test mode with test card numbers:
+Checkout redirects to Stripe. Use test mode with:
 - Success: 4242 4242 4242 4242
 - Decline: 4000 0000 0000 0002
 
-### PayPal
-Use PayPal sandbox accounts for testing.
+Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. The publishable key is not required for hosted Checkout.
 
 ## Webhooks
 
-Configure webhooks in your payment provider dashboards:
+Configure the Stripe webhook:
 
 - **Stripe**: `https://yourdomain.com/api/webhooks/stripe`
-- **PayPal**: `https://yourdomain.com/api/webhooks/paypal`
+- Events: `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded`
 
 ## Environment Variables
 

@@ -12,10 +12,7 @@ async function getCartCount() {
     
     if (!sessionId) return 0
     
-    const cart = await cartService.getCart(sessionId)
-    if (!cart || !cart.items) return 0
-    
-    return cart.items.reduce((sum, item) => sum + item.quantity, 0)
+    return await cartService.countItems(sessionId)
   } catch (error) {
     return 0
   }

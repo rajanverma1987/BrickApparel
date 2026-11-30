@@ -17,7 +17,8 @@ async function getCart() {
   return await cartService.getCart(sessionId)
 }
 
-export default async function CheckoutPage() {
+export default async function CheckoutPage({ searchParams }) {
+  const resolvedSearchParams = await searchParams
   const cart = await getCart()
 
   if (!cart || !cart.items || cart.items.length === 0) {
@@ -34,7 +35,11 @@ export default async function CheckoutPage() {
         <h1 className="text-4xl font-bold text-gray-900 mb-2">Checkout</h1>
         <p className="text-gray-600">Review your order and complete your purchase</p>
       </div>
-      <CheckoutForm cart={cartData} totals={totals} />
+      <CheckoutForm
+        cart={cartData}
+        totals={totals}
+        paymentCancelled={resolvedSearchParams?.cancelled === '1'}
+      />
     </div>
   )
 }

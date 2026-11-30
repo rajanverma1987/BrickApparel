@@ -61,6 +61,23 @@ class ReviewService {
     return await reviewRepository.getAverageRating(productId)
   }
 
+  async attachRatingStats(products) {
+    const fallback = {
+      averageRating: 0,
+      totalReviews: 0,
+      ratingDistribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+    }
+    const stats = await reviewRepository.getAverageRatings(products.map((product) => product._id))
+
+    return products.map((product) => {
+      const id = product._id?.toString?.() || String(product._id)
+      return {
+        ...product,
+        ratingStats: stats.get(id) || fallback,
+      }
+    })
+  }
+
   async getCustomerReview(customerId, productId) {
     const reviews = await reviewRepository.findByCustomer(customerId, productId)
     return reviews.find(r => r.product.toString() === productId.toString()) || null

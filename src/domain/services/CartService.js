@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto'
 import cartRepository from '../repositories/CartRepository'
 import productService from './ProductService'
 
@@ -66,6 +67,11 @@ class CartService {
     return await this.getOrCreateCart(sessionId, customerId)
   }
 
+  async countItems(sessionId) {
+    if (!sessionId) return 0
+    return await cartRepository.countItems(sessionId)
+  }
+
   async clearCart(sessionId, customerId = null) {
     if (customerId) {
       const cart = await cartRepository.findByCustomerId(customerId)
@@ -95,7 +101,7 @@ class CartService {
   }
 
   generateSessionId() {
-    return `sess_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`
+    return `sess_${randomBytes(24).toString('hex')}`
   }
 }
 
