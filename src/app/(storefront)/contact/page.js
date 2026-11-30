@@ -26,8 +26,8 @@ export default function ContactPage() {
               </div>
               <div>
                 <h3 className="font-semibold text-gray-800 mb-1">Email</h3>
-                <p className="text-gray-600">support@brickapparel.com</p>
-                <p className="text-gray-600">info@brickapparel.com</p>
+                <p className="text-gray-600">support@bkickapparel.com</p>
+                <p className="text-gray-600">info@bkickapparel.com</p>
               </div>
             </div>
 

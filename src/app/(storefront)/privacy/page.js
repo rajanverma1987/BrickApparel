@@ -13,7 +13,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-2xl font-semibold text-gray-900 mb-4">1. Introduction</h2>
             <p>
-              Welcome to Brick Apparel. We are committed to protecting your personal information and your right to privacy. 
+              Welcome to BkickApparel. We are committed to protecting your personal information and your right to privacy. 
               This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our 
               website and use our services.
             </p>
@@ -131,7 +131,7 @@ export default function PrivacyPage() {
               If you have any questions about this Privacy Policy, please contact us at:
             </p>
             <p className="mt-2">
-              <strong>Email:</strong> privacy@brickapparel.com<br />
+              <strong>Email:</strong> privacy@bkickapparel.com<br />
               <strong>Address:</strong> [Your Business Address]
             </p>
           </section>

@@ -55,7 +55,7 @@ export default async function PrintLabelPage({ params }) {
 
   const shippingAddress = order.shippingAddress
   const storeAddress = {
-    name: 'Brick Apparel',
+    name: 'BkickApparel',
     addressLine1: '123 Fashion Street',
     addressLine2: 'Suite 100',
     city: 'New York',

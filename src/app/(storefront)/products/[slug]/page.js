@@ -20,17 +20,17 @@ export async function generateMetadata({ params }) {
 
   if (!product) {
     return {
-      title: 'Product Not Found | Brick Apparel',
+      title: 'Product Not Found | BkickApparel',
       description: 'The product you are looking for could not be found.',
     }
   }
 
   const primaryImage = product.images?.find(img => img.isPrimary) || product.images?.[0]
   const price = Math.min(...product.variants.map(v => v.price))
-  const description = product.description?.replace(/<[^>]*>/g, '').substring(0, 160) || `${product.name} - Shop now at Brick Apparel`
+  const description = product.description?.replace(/<[^>]*>/g, '').substring(0, 160) || `${product.name} - Shop now at BkickApparel`
 
   return {
-    title: `${product.name} | Brick Apparel`,
+    title: `${product.name} | BkickApparel`,
     description: description,
     keywords: `${product.name}, ${product.category?.name || ''}, clothing, fashion, ${product.variants?.map(v => v.color).join(', ') || ''}`,
     openGraph: {
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }) {
         alt: primaryImage.alt || product.name,
       }] : [],
       type: 'website',
-      siteName: 'Brick Apparel',
+      siteName: 'BkickApparel',
     },
     twitter: {
       card: 'summary_large_image',
@@ -102,7 +102,7 @@ export default async function ProductDetailPage({ params }) {
   const maxPrice = Math.max(...product.variants.map(v => v.price))
   const priceRange = price === maxPrice ? price.toFixed(2) : `${price.toFixed(2)} - ${maxPrice.toFixed(2)}`
   const availability = product.variants?.some(v => v.stock > 0) ? 'InStock' : 'OutOfStock'
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://brickapparel.com'
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://bkickapparel.com'
 
   // Fetch reviews and rating stats
   let reviews = []
@@ -141,7 +141,7 @@ export default async function ProductDetailPage({ params }) {
     image: product.images?.map(img => img.url) || [],
     brand: {
       '@type': 'Brand',
-      name: 'Brick Apparel',
+      name: 'BkickApparel',
     },
     category: product.category?.name || 'Clothing',
     offers: {

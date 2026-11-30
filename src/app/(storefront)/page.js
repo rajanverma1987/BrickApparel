@@ -2,19 +2,19 @@ import { getHomeCatalog } from '../../lib/storefront/catalog'
 import ProductGrid from '../../components/storefront/ProductGrid'
 
 export const metadata = {
-  title: 'Brick Apparel - Premium Clothing Store | Shop Latest Fashion Trends',
-  description: 'Shop the latest fashion trends at Brick Apparel. Premium quality clothing for men and women. Discover stylish apparel, shoes, and accessories.',
+  title: 'BkickApparel - Premium Clothing Store | Shop Latest Fashion Trends',
+  description: 'Shop the latest fashion trends at BkickApparel. Premium quality clothing for men and women. Discover stylish apparel, shoes, and accessories.',
   keywords: 'clothing, fashion, apparel, men clothing, women clothing, shoes, accessories, premium fashion, online clothing store',
   openGraph: {
-    title: 'Brick Apparel - Premium Clothing Store',
-    description: 'Shop the latest fashion trends at Brick Apparel. Premium quality clothing for men and women.',
+    title: 'BkickApparel - Premium Clothing Store',
+    description: 'Shop the latest fashion trends at BkickApparel. Premium quality clothing for men and women.',
     type: 'website',
-    siteName: 'Brick Apparel',
+    siteName: 'BkickApparel',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Brick Apparel - Premium Clothing Store',
-    description: 'Shop the latest fashion trends at Brick Apparel.',
+    title: 'BkickApparel - Premium Clothing Store',
+    description: 'Shop the latest fashion trends at BkickApparel.',
   },
 }
 

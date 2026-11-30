@@ -3,7 +3,7 @@ import productRepository from '../domain/repositories/ProductRepository'
 import categoryRepository from '../domain/repositories/CategoryRepository'
 
 export default async function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://brickapparel.com'
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://bkickapparel.com'
   
   await connectDB()
 

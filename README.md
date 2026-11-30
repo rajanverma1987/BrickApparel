@@ -1,4 +1,4 @@
-# Brick Apparel - E-commerce Platform
+# BkickApparel - E-commerce Platform
 
 A full-featured clothing e-commerce platform built with Next.js, MongoDB, and modern web technologies.
 

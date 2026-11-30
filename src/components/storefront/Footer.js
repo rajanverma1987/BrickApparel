@@ -9,7 +9,7 @@ export default function Footer() {
           <div>
             <Image
               src="/logo.webp"
-              alt="Brick Apparel Logo"
+              alt="BkickApparel Logo"
               width={180}
               height={60}
               className="h-16 w-auto mb-4 brightness-0 invert"
@@ -44,7 +44,7 @@ export default function Footer() {
         <div className="border-t border-white/20 mt-8 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-white/80 text-center md:text-left">
-              &copy; {new Date().getFullYear()} Brick Apparel. All rights reserved.
+              &copy; {new Date().getFullYear()} BkickApparel. All rights reserved.
             </p>
             <div className="flex flex-wrap justify-center md:justify-end gap-4 text-sm text-white/80">
               <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>

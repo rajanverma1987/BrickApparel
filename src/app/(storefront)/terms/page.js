@@ -13,7 +13,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-2xl font-semibold text-gray-900 mb-4">1. Agreement to Terms</h2>
             <p>
-              By accessing or using the Brick Apparel website and services, you agree to be bound by these Terms of Service 
+              By accessing or using the BkickApparel website and services, you agree to be bound by these Terms of Service 
               and all applicable laws and regulations. If you do not agree with any of these terms, you are prohibited from 
               using or accessing this site.
             </p>
@@ -22,7 +22,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-2xl font-semibold text-gray-900 mb-4">2. Use License</h2>
             <p>
-              Permission is granted to temporarily download one copy of the materials on Brick Apparel's website for personal, 
+              Permission is granted to temporarily download one copy of the materials on BkickApparel's website for personal, 
               non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this 
               license you may not:
             </p>
@@ -106,7 +106,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-2xl font-semibold text-gray-900 mb-4">9. Intellectual Property</h2>
             <p>
-              All content on this website, including text, graphics, logos, images, and software, is the property of Brick Apparel 
+              All content on this website, including text, graphics, logos, images, and software, is the property of BkickApparel 
               or its content suppliers and is protected by copyright, trademark, and other intellectual property laws.
             </p>
           </section>
@@ -154,7 +154,7 @@ export default function TermsPage() {
               If you have any questions about these Terms of Service, please contact us at:
             </p>
             <p className="mt-2">
-              <strong>Email:</strong> legal@brickapparel.com<br />
+              <strong>Email:</strong> legal@bkickapparel.com<br />
               <strong>Address:</strong> [Your Business Address]
             </p>
           </section>
