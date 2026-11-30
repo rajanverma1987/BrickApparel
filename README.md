@@ -85,7 +85,7 @@ This creates:
 npm run dev
 ```
 
-6. Open [http://localhost:3000](http://localhost:3000)
+6. Open [http://localhost:3005](http://localhost:3005)
 
 ## Project Structure
 

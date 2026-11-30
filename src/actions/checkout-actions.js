@@ -9,7 +9,7 @@ import { assertStripeConfigured } from '../lib/payments/stripe'
 
 function resolveAppBaseUrl() {
   const configured = process.env.APP_URL?.trim()
-  const local = process.env.NEXTAUTH_URL?.trim() || 'http://localhost:3000'
+  const local = process.env.NEXTAUTH_URL?.trim() || 'http://localhost:3005'
   const raw = configured || local
   if (raw.startsWith('http://') || raw.startsWith('https://')) {
     return raw.replace(/\/$/, '')

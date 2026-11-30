@@ -6,7 +6,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://images.unsplash.com https://via.placeholder.com",
   "font-src 'self' data:",
-  `connect-src 'self'${isProduction ? '' : ' ws://localhost:3000 http://localhost:3000'}`,
+  `connect-src 'self'${isProduction ? '' : ' ws://localhost:3005 http://localhost:3005'}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self' https://checkout.stripe.com",
