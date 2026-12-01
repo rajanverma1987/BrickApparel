@@ -5,8 +5,8 @@ import { ToastProvider } from '../components/ui/ToastProvider'
 const inter = Inter({ subsets: ['latin'], display: 'swap', preload: true })
 
 export const metadata = {
-  title: 'BkickApparel - Premium Clothing Store',
-  description: 'Shop the latest fashion trends at BkickApparel',
+  title: 'Bkic Apparel - Premium Clothing Store',
+  description: 'Shop the latest fashion trends at Bkic Apparel',
 }
 
 export default function RootLayout({ children }) {

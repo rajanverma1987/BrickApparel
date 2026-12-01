@@ -9,22 +9,22 @@ export async function generateMetadata({ searchParams }) {
 
   if (search) {
     return {
-      title: `Search Results for "${search}" | BkickApparel`,
-      description: `Find ${search} at BkickApparel. Shop the latest fashion trends and premium clothing.`,
+      title: `Search Results for "${search}" | Bkic Apparel`,
+      description: `Find ${search} at Bkic Apparel. Shop the latest fashion trends and premium clothing.`,
       keywords: `${search}, clothing, fashion, apparel`,
     }
   }
 
   if (category) {
     return {
-      title: `${category.charAt(0).toUpperCase() + category.slice(1)} | BkickApparel`,
-      description: `Shop ${category} at BkickApparel. Premium quality clothing and fashion items.`,
+      title: `${category.charAt(0).toUpperCase() + category.slice(1)} | Bkic Apparel`,
+      description: `Shop ${category} at Bkic Apparel. Premium quality clothing and fashion items.`,
       keywords: `${category}, clothing, fashion, apparel`,
     }
   }
 
   return {
-    title: 'All Products | BkickApparel',
+    title: 'All Products | Bkic Apparel',
     description: 'Browse our complete collection of premium clothing and fashion items. Find the perfect style for every occasion.',
     keywords: 'clothing, fashion, apparel, men, women, shoes, accessories',
   }

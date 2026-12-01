@@ -29,7 +29,7 @@ export default async function Header() {
           <Link href="/" className="flex items-center hover:opacity-80 transition-opacity flex-shrink-0">
             <Image
               src="/logo.webp"
-              alt="BkickApparel Logo"
+              alt="Bkic Apparel Logo"
               width={140}
               height={45}
               className="h-12 w-auto"

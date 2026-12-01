@@ -5,6 +5,7 @@ import { getCustomer } from '../../../../lib/auth/session'
 import { cookies } from 'next/headers'
 import Link from 'next/link'
 import ProductDetail from '../../../../components/storefront/ProductDetail'
+import { renameBrand, renameBrandDeep } from '../../../../lib/storefront/brand'
 
 export async function generateMetadata({ params }) {
   const { slug } = await params
@@ -13,24 +14,24 @@ export async function generateMetadata({ params }) {
   let product
   try {
     product = await productService.getProductBySlug(slug)
-    product = JSON.parse(JSON.stringify(product))
+    product = renameBrandDeep(JSON.parse(JSON.stringify(product)))
   } catch (error) {
     product = null
   }
 
   if (!product) {
     return {
-      title: 'Product Not Found | BkickApparel',
+      title: 'Product Not Found | Bkic Apparel',
       description: 'The product you are looking for could not be found.',
     }
   }
 
   const primaryImage = product.images?.find(img => img.isPrimary) || product.images?.[0]
   const price = Math.min(...product.variants.map(v => v.price))
-  const description = product.description?.replace(/<[^>]*>/g, '').substring(0, 160) || `${product.name} - Shop now at BkickApparel`
+  const description = renameBrand(product.description?.replace(/<[^>]*>/g, '').substring(0, 160) || `${product.name} - Shop now at Bkic Apparel`)
 
   return {
-    title: `${product.name} | BkickApparel`,
+    title: `${product.name} | Bkic Apparel`,
     description: description,
     keywords: `${product.name}, ${product.category?.name || ''}, clothing, fashion, ${product.variants?.map(v => v.color).join(', ') || ''}`,
     openGraph: {
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }) {
         alt: primaryImage.alt || product.name,
       }] : [],
       type: 'website',
-      siteName: 'BkickApparel',
+      siteName: 'Bkic Apparel',
     },
     twitter: {
       card: 'summary_large_image',
@@ -72,7 +73,7 @@ export default async function ProductDetailPage({ params }) {
   try {
     product = await productService.getProductBySlug(slug)
     // Convert to plain object
-    product = JSON.parse(JSON.stringify(product))
+    product = renameBrandDeep(JSON.parse(JSON.stringify(product)))
   } catch (error) {
     product = null
   }
@@ -141,7 +142,7 @@ export default async function ProductDetailPage({ params }) {
     image: product.images?.map(img => img.url) || [],
     brand: {
       '@type': 'Brand',
-      name: 'BkickApparel',
+      name: 'Bkic Apparel',
     },
     category: product.category?.name || 'Clothing',
     offers: {

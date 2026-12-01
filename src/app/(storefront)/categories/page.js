@@ -4,6 +4,7 @@ import productRepository from '../../../domain/repositories/ProductRepository'
 import Link from 'next/link'
 import Image from 'next/image'
 import Card from '../../../components/ui/Card'
+import { renameBrandDeep } from '../../../lib/storefront/brand'
 
 export default async function CategoriesPage() {
   await connectDB()
@@ -12,7 +13,7 @@ export default async function CategoriesPage() {
   const counts = await productRepository.countActiveByCategory(categories.map((category) => category._id))
   const categoriesWithCounts = categories.map((category) => {
     const categoryObj = category.toObject ? category.toObject() : category
-    const plain = JSON.parse(JSON.stringify(categoryObj))
+    const plain = renameBrandDeep(JSON.parse(JSON.stringify(categoryObj)))
     return {
       ...plain,
       productCount: counts.get(plain._id.toString()) || 0,

@@ -91,7 +91,7 @@ async function seed() {
           { size: 'XL', color: 'White', sku: 'CWT-XL-W', price: 29.99, inventory: { quantity: 30, lowStockThreshold: 10 } },
         ],
         tags: ['t-shirt', 'casual', 'cotton'],
-        seo: { title: 'Classic White T-Shirt - BkickApparel', description: 'Shop our classic white t-shirt made from organic cotton.', keywords: ['t-shirt', 'white', 'cotton', 'casual'] },
+        seo: { title: 'Classic White T-Shirt - Bkic Apparel', description: 'Shop our classic white t-shirt made from organic cotton.', keywords: ['t-shirt', 'white', 'cotton', 'casual'] },
       },
       {
         name: 'Denim Jeans',
@@ -113,7 +113,7 @@ async function seed() {
           { size: '36', color: 'Blue', sku: 'DJ-36-B', price: 79.99, inventory: { quantity: 20, lowStockThreshold: 10 } },
         ],
         tags: ['jeans', 'denim', 'pants'],
-        seo: { title: 'Denim Jeans - BkickApparel', description: 'Shop classic denim jeans at BkickApparel.', keywords: ['jeans', 'denim', 'pants'] },
+        seo: { title: 'Denim Jeans - Bkic Apparel', description: 'Shop classic denim jeans at Bkic Apparel.', keywords: ['jeans', 'denim', 'pants'] },
       },
       {
         name: 'Cotton Hoodie',
@@ -135,7 +135,7 @@ async function seed() {
           { size: 'XL', color: 'Gray', sku: 'CH-XL-G', price: 59.99, inventory: { quantity: 25, lowStockThreshold: 10 } },
         ],
         tags: ['hoodie', 'sweatshirt', 'casual'],
-        seo: { title: 'Cotton Hoodie - BkickApparel', description: 'Shop our comfortable cotton hoodie.', keywords: ['hoodie', 'sweatshirt', 'casual'] },
+        seo: { title: 'Cotton Hoodie - Bkic Apparel', description: 'Shop our comfortable cotton hoodie.', keywords: ['hoodie', 'sweatshirt', 'casual'] },
       },
       {
         name: 'Button-Down Shirt',
@@ -157,7 +157,7 @@ async function seed() {
           { size: 'XL', color: 'Blue', sku: 'BDS-XL-B', price: 49.99, inventory: { quantity: 20, lowStockThreshold: 10 } },
         ],
         tags: ['shirt', 'formal', 'business'],
-        seo: { title: 'Button-Down Shirt - BkickApparel', description: 'Shop our classic button-down shirt.', keywords: ['shirt', 'formal', 'business'] },
+        seo: { title: 'Button-Down Shirt - Bkic Apparel', description: 'Shop our classic button-down shirt.', keywords: ['shirt', 'formal', 'business'] },
       },
       {
         name: 'Chino Pants',
@@ -179,7 +179,7 @@ async function seed() {
           { size: '36', color: 'Khaki', sku: 'CP-36-K', price: 69.99, inventory: { quantity: 20, lowStockThreshold: 10 } },
         ],
         tags: ['pants', 'chino', 'casual'],
-        seo: { title: 'Chino Pants - BkickApparel', description: 'Shop our versatile chino pants.', keywords: ['pants', 'chino', 'casual'] },
+        seo: { title: 'Chino Pants - Bkic Apparel', description: 'Shop our versatile chino pants.', keywords: ['pants', 'chino', 'casual'] },
       },
       {
         name: 'Leather Jacket',
@@ -201,7 +201,7 @@ async function seed() {
           { size: 'XL', color: 'Black', sku: 'LJ-XL-B', price: 199.99, inventory: { quantity: 10, lowStockThreshold: 5 } },
         ],
         tags: ['jacket', 'leather', 'outerwear'],
-        seo: { title: 'Leather Jacket - BkickApparel', description: 'Shop our classic leather jacket.', keywords: ['jacket', 'leather', 'outerwear'] },
+        seo: { title: 'Leather Jacket - Bkic Apparel', description: 'Shop our classic leather jacket.', keywords: ['jacket', 'leather', 'outerwear'] },
       },
       
       // Women's Clothing
@@ -225,7 +225,7 @@ async function seed() {
           { size: 'XL', color: 'Floral', sku: 'SD-XL-F', price: 59.99, inventory: { quantity: 15, lowStockThreshold: 10 } },
         ],
         tags: ['dress', 'summer', 'floral'],
-        seo: { title: 'Summer Dress - BkickApparel', description: 'Shop our beautiful summer dress collection.', keywords: ['dress', 'summer', 'floral'] },
+        seo: { title: 'Summer Dress - Bkic Apparel', description: 'Shop our beautiful summer dress collection.', keywords: ['dress', 'summer', 'floral'] },
       },
       {
         name: 'Elegant Blouse',
@@ -247,7 +247,7 @@ async function seed() {
           { size: 'XL', color: 'White', sku: 'EB-XL-W', price: 54.99, inventory: { quantity: 20, lowStockThreshold: 10 } },
         ],
         tags: ['blouse', 'formal', 'elegant'],
-        seo: { title: 'Elegant Blouse - BkickApparel', description: 'Shop our sophisticated blouse collection.', keywords: ['blouse', 'formal', 'elegant'] },
+        seo: { title: 'Elegant Blouse - Bkic Apparel', description: 'Shop our sophisticated blouse collection.', keywords: ['blouse', 'formal', 'elegant'] },
       },
       {
         name: 'High-Waisted Jeans',
@@ -269,7 +269,7 @@ async function seed() {
           { size: '32', color: 'Blue', sku: 'HWJ-32-B', price: 89.99, inventory: { quantity: 20, lowStockThreshold: 10 } },
         ],
         tags: ['jeans', 'denim', 'casual'],
-        seo: { title: 'High-Waisted Jeans - BkickApparel', description: 'Shop our flattering high-waisted jeans.', keywords: ['jeans', 'denim', 'casual'] },
+        seo: { title: 'High-Waisted Jeans - Bkic Apparel', description: 'Shop our flattering high-waisted jeans.', keywords: ['jeans', 'denim', 'casual'] },
       },
       {
         name: 'Knit Sweater',
@@ -291,7 +291,7 @@ async function seed() {
           { size: 'XL', color: 'Beige', sku: 'KS-XL-B', price: 64.99, inventory: { quantity: 20, lowStockThreshold: 10 } },
         ],
         tags: ['sweater', 'knit', 'warm'],
-        seo: { title: 'Knit Sweater - BkickApparel', description: 'Shop our cozy knit sweater collection.', keywords: ['sweater', 'knit', 'warm'] },
+        seo: { title: 'Knit Sweater - Bkic Apparel', description: 'Shop our cozy knit sweater collection.', keywords: ['sweater', 'knit', 'warm'] },
       },
       {
         name: 'Midi Skirt',
@@ -313,7 +313,7 @@ async function seed() {
           { size: 'XL', color: 'Black', sku: 'MS-XL-B', price: 49.99, inventory: { quantity: 15, lowStockThreshold: 10 } },
         ],
         tags: ['skirt', 'midi', 'elegant'],
-        seo: { title: 'Midi Skirt - BkickApparel', description: 'Shop our elegant midi skirt collection.', keywords: ['skirt', 'midi', 'elegant'] },
+        seo: { title: 'Midi Skirt - Bkic Apparel', description: 'Shop our elegant midi skirt collection.', keywords: ['skirt', 'midi', 'elegant'] },
       },
       {
         name: 'Casual T-Shirt',
@@ -335,7 +335,7 @@ async function seed() {
           { size: 'XL', color: 'Pink', sku: 'CTS-XL-P', price: 34.99, inventory: { quantity: 25, lowStockThreshold: 10 } },
         ],
         tags: ['t-shirt', 'casual', 'cotton'],
-        seo: { title: 'Casual T-Shirt - BkickApparel', description: 'Shop our comfortable casual t-shirt.', keywords: ['t-shirt', 'casual', 'cotton'] },
+        seo: { title: 'Casual T-Shirt - Bkic Apparel', description: 'Shop our comfortable casual t-shirt.', keywords: ['t-shirt', 'casual', 'cotton'] },
       },
       {
         name: 'Winter Coat',
@@ -357,7 +357,7 @@ async function seed() {
           { size: 'XL', color: 'Navy', sku: 'WC-XL-N', price: 149.99, inventory: { quantity: 15, lowStockThreshold: 5 } },
         ],
         tags: ['coat', 'winter', 'outerwear'],
-        seo: { title: 'Winter Coat - BkickApparel', description: 'Shop our warm winter coat collection.', keywords: ['coat', 'winter', 'outerwear'] },
+        seo: { title: 'Winter Coat - Bkic Apparel', description: 'Shop our warm winter coat collection.', keywords: ['coat', 'winter', 'outerwear'] },
       },
       
       // Shoes
@@ -382,7 +382,7 @@ async function seed() {
           { size: '11', color: 'White', sku: 'SN-11-W', price: 89.99, inventory: { quantity: 25, lowStockThreshold: 10 } },
         ],
         tags: ['sneakers', 'shoes', 'casual'],
-        seo: { title: 'Sneakers - BkickApparel', description: 'Shop our comfortable sneakers.', keywords: ['sneakers', 'shoes', 'casual'] },
+        seo: { title: 'Sneakers - Bkic Apparel', description: 'Shop our comfortable sneakers.', keywords: ['sneakers', 'shoes', 'casual'] },
       },
       {
         name: 'Leather Boots',
@@ -405,7 +405,7 @@ async function seed() {
           { size: '11', color: 'Brown', sku: 'LB-11-BR', price: 129.99, inventory: { quantity: 15, lowStockThreshold: 5 } },
         ],
         tags: ['boots', 'leather', 'formal'],
-        seo: { title: 'Leather Boots - BkickApparel', description: 'Shop our classic leather boots.', keywords: ['boots', 'leather', 'formal'] },
+        seo: { title: 'Leather Boots - Bkic Apparel', description: 'Shop our classic leather boots.', keywords: ['boots', 'leather', 'formal'] },
       },
       {
         name: 'High Heels',
@@ -427,7 +427,7 @@ async function seed() {
           { size: '9', color: 'Black', sku: 'HH-9-B', price: 79.99, inventory: { quantity: 20, lowStockThreshold: 10 } },
         ],
         tags: ['heels', 'formal', 'elegant'],
-        seo: { title: 'High Heels - BkickApparel', description: 'Shop our elegant high heels.', keywords: ['heels', 'formal', 'elegant'] },
+        seo: { title: 'High Heels - Bkic Apparel', description: 'Shop our elegant high heels.', keywords: ['heels', 'formal', 'elegant'] },
       },
       {
         name: 'Running Shoes',
@@ -450,7 +450,7 @@ async function seed() {
           { size: '11', color: 'Blue', sku: 'RS-11-BL', price: 99.99, inventory: { quantity: 25, lowStockThreshold: 10 } },
         ],
         tags: ['running', 'sports', 'athletic'],
-        seo: { title: 'Running Shoes - BkickApparel', description: 'Shop our high-performance running shoes.', keywords: ['running', 'sports', 'athletic'] },
+        seo: { title: 'Running Shoes - Bkic Apparel', description: 'Shop our high-performance running shoes.', keywords: ['running', 'sports', 'athletic'] },
       },
       
       // Accessories
@@ -474,7 +474,7 @@ async function seed() {
           { size: 'XL', color: 'Brown', sku: 'LB-XL-BR', price: 39.99, inventory: { quantity: 40, lowStockThreshold: 10 } },
         ],
         tags: ['belt', 'leather', 'accessory'],
-        seo: { title: 'Leather Belt - BkickApparel', description: 'Shop our classic leather belt.', keywords: ['belt', 'leather', 'accessory'] },
+        seo: { title: 'Leather Belt - Bkic Apparel', description: 'Shop our classic leather belt.', keywords: ['belt', 'leather', 'accessory'] },
       },
       {
         name: 'Designer Handbag',
@@ -495,7 +495,7 @@ async function seed() {
           { size: 'One Size', color: 'Beige', sku: 'DH-OS-BE', price: 119.99, inventory: { quantity: 25, lowStockThreshold: 10 } },
         ],
         tags: ['handbag', 'bag', 'accessory'],
-        seo: { title: 'Designer Handbag - BkickApparel', description: 'Shop our stylish designer handbag.', keywords: ['handbag', 'bag', 'accessory'] },
+        seo: { title: 'Designer Handbag - Bkic Apparel', description: 'Shop our stylish designer handbag.', keywords: ['handbag', 'bag', 'accessory'] },
       },
       {
         name: 'Sunglasses',
@@ -516,7 +516,7 @@ async function seed() {
           { size: 'One Size', color: 'Blue', sku: 'SG-OS-BL', price: 49.99, inventory: { quantity: 50, lowStockThreshold: 15 } },
         ],
         tags: ['sunglasses', 'accessory', 'eyewear'],
-        seo: { title: 'Sunglasses - BkickApparel', description: 'Shop our stylish sunglasses.', keywords: ['sunglasses', 'accessory', 'eyewear'] },
+        seo: { title: 'Sunglasses - Bkic Apparel', description: 'Shop our stylish sunglasses.', keywords: ['sunglasses', 'accessory', 'eyewear'] },
       },
       {
         name: 'Wristwatch',
@@ -537,7 +537,7 @@ async function seed() {
           { size: 'One Size', color: 'Rose Gold', sku: 'WW-OS-RG', price: 149.99, inventory: { quantity: 35, lowStockThreshold: 10 } },
         ],
         tags: ['watch', 'accessory', 'timepiece'],
-        seo: { title: 'Wristwatch - BkickApparel', description: 'Shop our elegant wristwatch.', keywords: ['watch', 'accessory', 'timepiece'] },
+        seo: { title: 'Wristwatch - Bkic Apparel', description: 'Shop our elegant wristwatch.', keywords: ['watch', 'accessory', 'timepiece'] },
       },
       {
         name: 'Baseball Cap',
@@ -558,7 +558,7 @@ async function seed() {
           { size: 'One Size', color: 'Gray', sku: 'BC-OS-G', price: 24.99, inventory: { quantity: 70, lowStockThreshold: 20 } },
         ],
         tags: ['cap', 'hat', 'accessory'],
-        seo: { title: 'Baseball Cap - BkickApparel', description: 'Shop our classic baseball cap.', keywords: ['cap', 'hat', 'accessory'] },
+        seo: { title: 'Baseball Cap - Bkic Apparel', description: 'Shop our classic baseball cap.', keywords: ['cap', 'hat', 'accessory'] },
       },
       {
         name: 'Scarf',
@@ -579,7 +579,7 @@ async function seed() {
           { size: 'One Size', color: 'Gray', sku: 'SC-OS-G', price: 34.99, inventory: { quantity: 50, lowStockThreshold: 15 } },
         ],
         tags: ['scarf', 'accessory', 'warm'],
-        seo: { title: 'Scarf - BkickApparel', description: 'Shop our soft and warm scarf.', keywords: ['scarf', 'accessory', 'warm'] },
+        seo: { title: 'Scarf - Bkic Apparel', description: 'Shop our soft and warm scarf.', keywords: ['scarf', 'accessory', 'warm'] },
       },
     ]
 
@@ -590,9 +590,9 @@ async function seed() {
     // Create homepage content blocks
     await ContentBlock.create({
       type: 'banner',
-      title: 'Welcome to BkickApparel',
+      title: 'Welcome to Bkic Apparel',
       content: {
-        title: 'Welcome to BkickApparel',
+        title: 'Welcome to Bkic Apparel',
         description: 'Discover premium clothing for the modern lifestyle. Shop the latest trends and timeless classics.',
         ctaText: 'Shop Now',
         ctaLink: '/products',

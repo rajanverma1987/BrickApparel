@@ -4,6 +4,7 @@ import contentBlockRepository from '../../domain/repositories/ContentBlockReposi
 import productRepository from '../../domain/repositories/ProductRepository'
 import categoryRepository from '../../domain/repositories/CategoryRepository'
 import reviewService from '../../domain/services/ReviewService'
+import { renameBrandDeep } from './brand'
 
 function serialize(doc) {
   const plain = doc?.toObject ? doc.toObject() : doc
@@ -46,10 +47,18 @@ async function loadProductCatalog(categorySlug, searchTerm) {
   }
 }
 
-export const getHomeCatalog = unstable_cache(loadHomeCatalog, ['storefront-home-catalog'], {
+const cachedHomeCatalog = unstable_cache(loadHomeCatalog, ['storefront-home-catalog'], {
   revalidate: 60,
 })
 
-export const getProductCatalog = unstable_cache(loadProductCatalog, ['storefront-product-catalog'], {
+const cachedProductCatalog = unstable_cache(loadProductCatalog, ['storefront-product-catalog'], {
   revalidate: 60,
 })
+
+export async function getHomeCatalog() {
+  return renameBrandDeep(await cachedHomeCatalog())
+}
+
+export async function getProductCatalog(categorySlug, searchTerm) {
+  return renameBrandDeep(await cachedProductCatalog(categorySlug, searchTerm))
+}
